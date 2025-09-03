@@ -1,4 +1,4 @@
-2025-xx-xx [0.20.0] (Requires I2P 2.9.0 or higher)
+2025-08-10 [0.20.0] (Requires I2P 2.9.0 or higher)
   - Support UDP announces
   - Fix dup ids in jetty.xml, existing installs must fix manually,
     s/<Ref id=/<Ref refid=/g
