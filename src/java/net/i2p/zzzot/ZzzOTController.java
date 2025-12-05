@@ -43,7 +43,7 @@ import net.i2p.util.Log;
 import net.i2p.util.VersionComparator;
 
 import org.eclipse.jetty.server.Server;
-import org.eclipse.jetty.util.resource.Resource;
+import org.eclipse.jetty.util.resource.ResourceFactory;
 import org.eclipse.jetty.xml.XmlConfiguration;
 
 /**
@@ -324,8 +324,7 @@ public class ZzzOTController implements ClientApp {
         tmpdir.mkdir();
         File jettyXml = new File(pluginDir, "jetty.xml");
         try {
-            Resource.setDefaultUseCaches(false);
-            XmlConfiguration xmlc = new XmlConfiguration(jettyXml.toURI().toURL());
+            XmlConfiguration xmlc = new XmlConfiguration(ResourceFactory.root().newResource(jettyXml.toURI().toURL()));
             Server serv = (Server) xmlc.configure();
             //HttpContext[] hcs = serv.getContexts();
             //for (int i = 0; i < hcs.length; i++)
