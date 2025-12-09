@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<!DOCTYPE Configure PUBLIC "-//Jetty//Configure//EN" "http://www.eclipse.org/jetty/configure_9_3.dtd">
+<!DOCTYPE Configure PUBLIC "-//Jetty//Configure//EN" "http://www.eclipse.org/jetty/configure_10_0.dtd">
 
 <!-- ========================================================================= -->
 <!-- This file configures the Jetty server.                                    -->
@@ -14,12 +14,6 @@
 <!--           to serve files from a different location.                       -->
 <!--   * threads: Raise maximumPoolSize in the ThreadPool section              -->
 <!--           if you have a high-traffic site and get a lot of warnings.      -->
-<!--                                                                           -->
-<!-- I2P uses Jetty 9. If you need web server features not found               -->
-<!-- in I2P's Jetty 9, you may install and run Jetty 9 in a different JVM      -->
-<!-- or run any other web server such as Apache. If you do run another web     -->
-<!-- server instead, be sure and disable the Jetty 9 server for your           -->
-<!-- eepsite on http://127.0.0.1:7657/configclients.jsp .                      -->
 <!--                                                                           -->
 <!-- Jetty now uses the I2P logging system rather than wrapper.log.            -->
 <!-- Use the log override org.eclipse.jetty.server.Server to adjust the log level.  -->
@@ -128,116 +122,105 @@
     <!-- tracker servlet, without interfering with anything else     -->
     <!-- that is hosted on the same eepsite.                         -->
     <!-- =========================================================== -->
+    <Set name="defaultHandler">
+      <New id="DefaultHandler" class="org.eclipse.jetty.server.handler.DefaultHandler">
+        <Set name="showContexts">false</Set>
+      </New>
+    </Set>
     <Set name="handler">
       <New id="Rewrite" class="org.eclipse.jetty.rewrite.handler.RewriteHandler">
-        <Set name="rewriteRequestURI">true</Set>
-        <Set name="rewritePathInfo">false</Set>
         <Set name="originalPathAttribute">requestedPath</Set>
         <Set name="rules">
-          <Array type="org.eclipse.jetty.rewrite.handler.Rule">
-            <Item>
+          <New class="java.util.ArrayList">
+            <Call name="add"><Arg>
               <New class="org.eclipse.jetty.rewrite.handler.RewritePatternRule">
                 <Set name="pattern">/help</Set>
                 <Set name="replacement">/help.html</Set>
               </New>
-            </Item>
-            <Item>
+            </Arg></Call>
+            <Call name="add"><Arg>
               <New class="org.eclipse.jetty.rewrite.handler.RewritePatternRule">
                 <Set name="pattern">/help/</Set>
                 <Set name="replacement">/help.html</Set>
               </New>
-            </Item>
-            <Item>
+            </Arg></Call>
+            <Call name="add"><Arg>
               <New class="org.eclipse.jetty.rewrite.handler.RewritePatternRule">
                 <Set name="pattern">/a</Set>
                 <Set name="replacement">/tracker/announce.jsp</Set>
               </New>
-            </Item>
-            <Item>
+            </Arg></Call>
+            <Call name="add"><Arg>
               <New class="org.eclipse.jetty.rewrite.handler.RewritePatternRule">
                 <Set name="pattern">/announce</Set>
                 <Set name="replacement">/tracker/announce.jsp</Set>
               </New>
-            </Item>
-            <Item>
+            </Arg></Call>
+            <Call name="add"><Arg>
               <New class="org.eclipse.jetty.rewrite.handler.RewritePatternRule">
                 <Set name="pattern">/announce.jsp</Set>
                 <Set name="replacement">/tracker/announce.jsp</Set>
               </New>
-            </Item>
-            <Item>
+            </Arg></Call>
+            <Call name="add"><Arg>
               <New class="org.eclipse.jetty.rewrite.handler.RewritePatternRule">
                 <Set name="pattern">/announce.php</Set>
                 <Set name="replacement">/tracker/announce.jsp</Set>
               </New>
-            </Item>
-            <Item>
+            </Arg></Call>
+            <Call name="add"><Arg>
               <New class="org.eclipse.jetty.rewrite.handler.RewritePatternRule">
                 <Set name="pattern">/scrape</Set>
                 <Set name="replacement">/tracker/scrape.jsp</Set>
               </New>
-            </Item>
-            <Item>
+            </Arg></Call>
+            <Call name="add"><Arg>
               <New class="org.eclipse.jetty.rewrite.handler.RewritePatternRule">
                 <Set name="pattern">/scrape.jsp</Set>
                 <Set name="replacement">/tracker/scrape.jsp</Set>
               </New>
-            </Item>
-            <Item>
+            </Arg></Call>
+            <Call name="add"><Arg>
               <New class="org.eclipse.jetty.rewrite.handler.RewritePatternRule">
                 <Set name="pattern">/scrape.php</Set>
                 <Set name="replacement">/tracker/scrape.jsp</Set>
               </New>
-            </Item>
+            </Arg></Call>
             <!-- BiglyBT -->
-            <Item>
+            <Call name="add"><Arg>
               <New class="org.eclipse.jetty.rewrite.handler.RewritePatternRule">
                 <Set name="pattern">/a/scrape</Set>
                 <Set name="replacement">/tracker/scrape.jsp</Set>
               </New>
-            </Item>
-            <Item>
+            </Arg></Call>
+            <Call name="add"><Arg>
               <New class="org.eclipse.jetty.rewrite.handler.RewritePatternRule">
                 <Set name="pattern">/Seedless</Set>
                 <Set name="replacement">/tracker/seedless.jsp</Set>
               </New>
-            </Item>
-            <Item>
+            </Arg></Call>
+            <Call name="add"><Arg>
               <New class="org.eclipse.jetty.rewrite.handler.RewritePatternRule">
                 <Set name="pattern">/Seedless/</Set>
                 <Set name="replacement">/tracker/seedless.jsp</Set>
               </New>
-            </Item>
-            <Item>
+            </Arg></Call>
+            <Call name="add"><Arg>
               <New class="org.eclipse.jetty.rewrite.handler.RewritePatternRule">
                 <Set name="pattern">/Seedless/index.jsp</Set>
                 <Set name="replacement">/tracker/seedless.jsp</Set>
               </New>
-            </Item>
-            <Item>
+            </Arg></Call>
+            <Call name="add"><Arg>
               <New class="org.eclipse.jetty.rewrite.handler.RewritePatternRule">
                 <Set name="pattern">/Seedless/seedless</Set>
                 <Set name="replacement">/tracker/seedless.jsp</Set>
               </New>
-            </Item>
-          </Array>
+            </Arg></Call>
+          </New>
         </Set>
         <Set name="handler">
-          <New id="Handlers" class="org.eclipse.jetty.server.handler.HandlerCollection">
-            <Set name="handlers">
-             <Array type="org.eclipse.jetty.server.Handler">
-               <Item>
-                 <New id="Contexts" class="org.eclipse.jetty.server.handler.ContextHandlerCollection"/>
-               </Item>
-               <Item>
-                 <New id="DefaultHandler" class="org.eclipse.jetty.server.handler.DefaultHandler"/>
-               </Item>
-               <Item>
-                 <New id="RequestLog" class="org.eclipse.jetty.server.handler.RequestLogHandler"/>
-               </Item>
-             </Array>
-            </Set>
-          </New>
+          <New id="Contexts" class="org.eclipse.jetty.server.handler.ContextHandlerCollection"/>
         </Set>
       </New>
     </Set>
@@ -259,12 +242,39 @@
           <Set name="contexts">
             <Ref refid="Contexts" />
           </Set>
-          <Call name="setContextAttribute">
-            <Arg>org.eclipse.jetty.server.webapp.ContainerIncludeJarPattern</Arg>
-            <Arg>.*/.*jsp-api-[^/]*\.jar$|.*/.*jsp-[^/]*\.jar$|.*/.*taglibs[^/]*\.jar$</Arg>
-          </Call>
         </New>
       </Arg>
+    </Call>
+
+    <!-- Setup ee8 environment -->
+    <!-- First call needed to initialize the class and prevent NPE -->
+    <Call class="org.eclipse.jetty.util.component.Environment" name="get" >
+        <Arg>foo</Arg>
+    </Call>
+    <New id="EBuilder" class="org.eclipse.jetty.xml.EnvironmentBuilder" >
+      <Arg>ee8</Arg>
+    </New>
+    <Ref refid="EBuilder">
+      <Call id="Environment" name="build" />
+    </Ref>
+    <Ref refid="Environment">
+      <Call class="org.eclipse.jetty.util.Attributes" name="setAttribute">
+        <Arg>contextHandlerClass</Arg>
+        <Arg>org.eclipse.jetty.ee8.webapp.WebAppContext</Arg>
+      </Call>
+    </Ref>
+    <Call class="org.eclipse.jetty.util.component.Environment" name="set" >
+      <Arg>
+        <Ref refid="Environment"/>
+      </Arg>
+    </Call>
+    <Call class="org.eclipse.jetty.ee.WebAppClassLoading" name="addHiddenClasses" >
+      <Arg>
+        <Ref refid="Server"/>
+      </Arg>
+      <Arg><Array type="java.lang.String">
+        <Item>-org.eclipse.jetty.ee8.</Item>
+      </Array></Arg>
     </Call>
 
     <!-- =========================================================== -->
@@ -281,7 +291,7 @@
     <Ref refid="DeploymentManager">
       <Call name="addAppProvider">
         <Arg>
-          <New class="org.eclipse.jetty.deploy.providers.WebAppProvider">
+          <New class="org.eclipse.jetty.deploy.providers.ContextProvider">
             <Set name="monitoredDirName">$PLUGIN/contexts</Set>
             <Set name="scanInterval">120</Set>
           </New>
@@ -305,10 +315,11 @@
     <Ref refid="DeploymentManager">
       <Call id="webappprovider" name="addAppProvider">
         <Arg>
-          <New class="org.eclipse.jetty.deploy.providers.WebAppProvider">
+          <New id="WebAppProvider" class="org.eclipse.jetty.deploy.providers.ContextProvider">
+            <Set name="EnvironmentName">ee8</Set>
+            <Set name="parentLoaderPriority">true</Set>
             <Set name="monitoredDirName">$PLUGIN/eepsite/webapps</Set>
-            <Set name="parentLoaderPriority">false</Set>
-            <Set name="extractWars">false</Set>
+            <Set name="extractWars">true</Set>
             <Set name="defaultsDescriptor">$PLUGIN/etc/webdefault.xml</Set>
           </New>
         </Arg>
@@ -343,7 +354,6 @@
     <!-- contexts configuration (see $(jetty.home)/contexts/test.xml -->
     <!-- for an example).                                            -->
     <!-- =========================================================== -->
-    <Ref refid="RequestLog">
       <Set name="requestLog">
         <New id="RequestLogImpl" class="net.i2p.jetty.I2PRequestLog">
           <Set name="filename">$PLUGIN/eepsite/logs/yyyy_mm_dd.request.log</Set>
@@ -355,7 +365,6 @@
           <Set name="LogTimeZone">GMT</Set>
         </New>
       </Set>
-    </Ref>
 
     <!-- =========================================================== -->
     <!-- extra options                                               -->

@@ -82,7 +82,7 @@ public class ZzzOTController implements ClientApp {
     private static final String NAME = "ZzzOT";
     private static final String DEFAULT_SITENAME = "ZZZOT";
     private static final String PROP_SITENAME = "sitename";
-    private static final String VERSION = "0.20.0";
+    private static final String VERSION = "0.21.0-beta1";
     private static final String DEFAULT_SHOWFOOTER = "true";
     private static final String PROP_SHOWFOOTER = "showfooter";
     private static final String DEFAULT_FOOTERTEXT = "Running <a href=\"http://git.idk.i2p/i2p-hackers/i2p.plugins.zzzot\" target=\"_blank\">ZZZOT</a> " + VERSION;
@@ -94,9 +94,9 @@ public class ZzzOTController implements ClientApp {
     private static final String PROP_UDP_PORT = "udp";
     private static final int DEFAULT_UDP_PORT = 6969;
     private static final String CONFIG_FILE = "zzzot.config";
-    private static final String BACKUP_SUFFIX = ".jetty8";
+    private static final String BACKUP_SUFFIX = ".jetty9";
     private static final String[] xmlFiles = {
-        "jetty.xml", "contexts/base-context.xml", "contexts/cgi-context.xml",
+        "jetty.xml", "contexts/base-context.xml",
         "etc/realm.properties", "etc/webdefault.xml" };
 
     /**
@@ -396,6 +396,14 @@ public class ZzzOTController implements ClientApp {
         for (int i = 0; i < xmlFiles.length; i++) {
             backupAndMigrateFile(pluginDir, xmlFiles[i]);
         }
+        file = new File(pluginDir, "eepsite/tmp");
+        file.mkdir();
+        file = new File(pluginDir, "contexts/cgi-context.xml");
+        if (file.exists()) {
+            File to = new File(file.getAbsolutePath() + BACKUP_SUFFIX);
+            FileUtil.rename(file, to);
+        }
+        _log.logAlways(Log.WARN, "ZzzOT Jetty XML files migrated from Jetty 9 to Jetty 12. Jetty 9 files backed up with a .jetty9 suffix. Any custom changes must be applied manually.");
     }
 
     /**
@@ -406,7 +414,7 @@ public class ZzzOTController implements ClientApp {
         String xml = FileUtil.readTextFile(f.getAbsolutePath(), 400, true);
         if (xml == null)
             return true;
-        return xml.contains("class=\"org.eclipse.jetty.server.nio.SelectChannelConnector\"");
+        return xml.contains("class=\"org.eclipse.jetty.deploy.providers.WebAppProvider\"");
     }
 
     /**
