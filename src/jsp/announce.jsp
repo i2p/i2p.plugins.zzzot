@@ -99,7 +99,7 @@
 		msg = "bad peer id length " + peer_id.length();
 	}
 
- 	Torrents torrents = ZzzOTController.getTorrents();
+	Torrents torrents = ZzzOTServlet.getTorrents();
 	if (torrents == null && !fail) {
 		fail = true;
 		msg = "tracker is down";

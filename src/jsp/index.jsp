@@ -1,27 +1,27 @@
-<%@page import="net.i2p.zzzot.ZzzOTController,net.i2p.zzzot.Torrents" %>
+<%@page import="net.i2p.zzzot.ZzzOTServlet,net.i2p.zzzot.Torrents" %>
 <%@page trimDirectiveWhitespaces="true"%>
 <!DOCTYPE HTML>
 <html>
 <head>
 <meta charset="UTF-8">
 <noscript><meta http-equiv="refresh" content="300;url=."></noscript>
-<title><%=ZzzOTController.getSiteName()%> OPENTRACKER | STATS</title>
+<title><%=ZzzOTServlet.getSiteName()%> OPENTRACKER | STATS</title>
 <link href="/tracker.css" rel="stylesheet" type="text/css">
 <link rel="icon" type="image/png" href="/favicon.png">
 </head>
 <body id="stats">
 <div id="container">
 <div id="panel">
-<a href="/" title="Return to home page" alt="Return to home page"><span id="sitename"><%=ZzzOTController.getSiteName()%></span></a><hr>
+<a href="/" title="Return to home page" alt="Return to home page"><span id="sitename"><%=ZzzOTServlet.getSiteName()%></span></a><hr>
 <%
-    Torrents torrents = ZzzOTController.getTorrents();
+    Torrents torrents = ZzzOTServlet.getTorrents();
     if (torrents != null) {
 %>
 <p id="totals">
 <b>Torrents:</b> <%=torrents.size()%><br>
 <b>Peers:</b> <%=torrents.countPeers()%><br>
 <%
-    boolean udp = ZzzOTController.isUDPEnabled();
+    boolean udp = ZzzOTServlet.isUDPEnabled();
     if (udp) {
 %>
         <b>Total Announce Rate:</b>
@@ -32,10 +32,10 @@
 <%
     }
 %>
-<%=String.format(java.util.Locale.US, "%.1f", ZzzOTController.getAnnounceRate())%> / minute<br>
+<%=String.format(java.util.Locale.US, "%.1f", ZzzOTServlet.getAnnounceRate())%> / minute<br>
 <b>Announce Interval:</b> <%=torrents.getInterval() / 60%> minutes<br>
 <%
-    String host = ZzzOTController.b32();
+    String host = ZzzOTServlet.b32();
     if (host != null) {
             %><b>Announce URL:</b> <a href="http://<%=host%>/a">http://<%=host%>/a</a><br><%
     }
@@ -44,11 +44,11 @@
 <%
     if (udp) {
 %>
-        <b>UDP Announce Rate:</b> <%=String.format(java.util.Locale.US, "%.1f", ZzzOTController.getUDPAnnounceRate())%> / minute<br>
+        <b>UDP Announce Rate:</b> <%=String.format(java.util.Locale.US, "%.1f", ZzzOTServlet.getUDPAnnounceRate())%> / minute<br>
         <b>UDP Connection Lifetime:</b> <%=torrents.getUDPLifetime() / 60%> minutes<br>
 <%
         if (host != null) {
-            int port = ZzzOTController.udpPort();
+            int port = ZzzOTServlet.udpPort();
 %>
             <b>UDP Announce URL:</b> <a href="udp://<%=host%>:<%=port%>/"</a>udp://<%=host%>:<%=port%>/</a><br>
 <%
@@ -64,10 +64,10 @@
     }
 %>
 <%
-    boolean showfooter = ZzzOTController.shouldShowFooter();
+    boolean showfooter = ZzzOTServlet.shouldShowFooter();
     if (showfooter) {
 %>
-<span id="footer" class="version"><%=ZzzOTController.footerText()%></span>
+<span id="footer" class="version"><%=ZzzOTServlet.footerText()%></span>
 <%
     }
 %>

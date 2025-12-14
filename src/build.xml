@@ -35,13 +35,14 @@
             debug="true" deprecation="on" source="${javac.version}" target="${javac.version}" 
             destdir="./build/obj" 
             includeAntRuntime="false"
-            classpath="${i2plib}/i2p.jar:${i2plib}/i2ptunnel.jar:${i2plib}/i2psnark.jar:${i2plib}/mstreaming.jar:${i2plib}/systray.jar:${jettylib}/org.mortbay.jetty.jar:${jettylib}/jetty-util.jar:${jettylib}/jetty-xml.jar" >
+            classpath="${i2plib}/i2p.jar:${i2plib}/i2ptunnel.jar:${i2plib}/i2psnark.jar:${i2plib}/mstreaming.jar:${i2plib}/systray.jar:${jettylib}/javax.servlet.jar:${jettylib}/org.mortbay.jetty.jar:${jettylib}/jetty-deploy.jar:${jettylib}/jetty-servlet.jar:${jettylib}/jetty-util.jar:${jettylib}/jetty-webapp.jar:${jettylib}/jetty-xml.jar" >
             <compilerarg line="${javac.compilerargs}" />
         </javac>
     </target>
 
+    <!-- only ZzzOTController, everything else goes in the war -->
     <target name="jar" depends="builddep, compile">
-        <jar destfile="build/zzzot.jar" basedir="./build/obj" includes="**/*.class" >
+        <jar destfile="build/zzzot.jar" basedir="./build/obj" includes="**/ZzzOTController*.class" >
         </jar>
     </target>    
 
@@ -86,9 +87,11 @@
 
     </target>
 
+    <!-- everything but ZzzOTController -->
     <target name="war" depends="precompilejsp"> 
         <war destfile="build/tracker.war" webxml="build/web.xml">
             <fileset dir="build/war" />
+            <classes dir="./build/obj" excludes="**/ZzzOTController*.class" />
         </war>
     </target>
     

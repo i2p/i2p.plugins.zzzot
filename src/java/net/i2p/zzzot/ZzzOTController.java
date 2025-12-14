@@ -63,37 +63,11 @@ public class ZzzOTController implements ClientApp {
     private final String[] _args;
     private final ClientAppManager _mgr;
     private Server _server;
-    private TunnelController _tunnel;
-    private final ZzzOT _zzzot;
-    /** only for main() */
-    private static volatile ZzzOTController _controller;
-    // you wouldn't run two instances in the same JVM, would you?
-    private static String _sitename;
-    private static boolean _showfooter;
-    private static String _footertext;
-    private static boolean _fullScrape;
-    private final boolean _enableUDP;
-    private final int _udpPort;
-    private UDPHandler _udp;
-    private String _b32;
 
     private ClientAppState _state = UNINITIALIZED;
 
     private static final String NAME = "ZzzOT";
-    private static final String DEFAULT_SITENAME = "ZZZOT";
-    private static final String PROP_SITENAME = "sitename";
     private static final String VERSION = "0.21.0-beta1";
-    private static final String DEFAULT_SHOWFOOTER = "true";
-    private static final String PROP_SHOWFOOTER = "showfooter";
-    private static final String DEFAULT_FOOTERTEXT = "Running <a href=\"http://git.idk.i2p/i2p-hackers/i2p.plugins.zzzot\" target=\"_blank\">ZZZOT</a> " + VERSION;
-    private static final String PROP_FOOTERTEXT = "footertext";
-    private static final String PROP_FULLSCRAPE = "allowFullScrape";
-    private static final String DEFAULT_FULLSCRAPE = "false";
-    private static final String PROP_UDP = "udp";
-    private static final String DEFAULT_UDP = "false";
-    private static final String PROP_UDP_PORT = "udp";
-    private static final int DEFAULT_UDP_PORT = 6969;
-    private static final String CONFIG_FILE = "zzzot.config";
     private static final String BACKUP_SUFFIX = ".jetty9";
     private static final String[] xmlFiles = {
         "jetty.xml", "contexts/base-context.xml",
@@ -107,32 +81,6 @@ public class ZzzOTController implements ClientApp {
         _log = ctx.logManager().getLog(ZzzOTController.class);
         _mgr = mgr;
         _args = args;
-        File cfile = new File(_context.getAppDir(), "plugins/zzzot/" + CONFIG_FILE);
-        Properties props = new Properties();
-        if (cfile.exists()) {
-            try {
-                DataHelper.loadProps(props, cfile);
-            } catch (IOException ioe) {
-                _log.error("Failed loading zzzot config from " + cfile, ioe);
-            }
-        } else {
-            if (_log.shouldLog(Log.WARN))
-                _log.warn("No config file " + cfile);
-        }
-        _zzzot = new ZzzOT(ctx, props);
-        _sitename = props.getProperty(PROP_SITENAME, DEFAULT_SITENAME);
-        _showfooter = Boolean.parseBoolean(props.getProperty(PROP_SHOWFOOTER, DEFAULT_SHOWFOOTER));
-        _footertext = props.getProperty(PROP_FOOTERTEXT, DEFAULT_FOOTERTEXT);
-        _fullScrape = Boolean.parseBoolean(props.getProperty(PROP_FULLSCRAPE, DEFAULT_FULLSCRAPE));
-        _enableUDP = Boolean.parseBoolean(props.getProperty(PROP_UDP, DEFAULT_UDP));
-        int p = DEFAULT_UDP_PORT;
-        String port = props.getProperty(PROP_UDP_PORT);
-        if (port != null) {
-            try {
-                p = Integer.parseInt(port);
-            } catch (NumberFormatException nfe) {}
-        }
-        _udpPort = p;
         _state = INITIALIZED;
     }
 
@@ -141,111 +89,6 @@ public class ZzzOTController implements ClientApp {
      */
     public synchronized static void main(String args[]) {
         throw new UnsupportedOperationException("Must use ClientApp interface");
-    }
-
-    /**
-     *  @return null if not running
-     */
-    private static ZzzOTController getThis() {
-        ClientAppManager mgr = I2PAppContext.getGlobalContext().clientAppManager();
-        if (mgr == null)
-            return null;
-        ClientApp z = mgr.getRegisteredApp(NAME);
-        if (z == null)
-            return null;
-        return (ZzzOTController) z;
-    }
-
-    /**
-     *  @return null if not running
-     */
-    public static Torrents getTorrents() {
-        ZzzOTController ctrlr = getThis();
-        if (ctrlr == null)
-            return null;
-        return ctrlr._zzzot.getTorrents();
-    }
-
-    /**
-     *  @return announces per minute, 0 if not running
-     *  @since 0.20.0
-     */
-    public static double getAnnounceRate() {
-        RateStat rs = I2PAppContext.getGlobalContext().statManager().getRate("plugin.zzzot.announces");
-        if (rs == null)
-            return 0;
-        Rate r = rs.getRate(5*60*1000);
-        if (r == null)
-            return 0;
-        return r.getAvgOrLifetimeAvg();
-    }
-
-    /**
-     *  @return announces per minute, 0 if not running or UDP not enabled
-     *  @since 0.20.0
-     */
-    public static double getUDPAnnounceRate() {
-        RateStat rs = I2PAppContext.getGlobalContext().statManager().getRate("plugin.zzzot.announces.udp");
-        if (rs == null)
-            return 0;
-        Rate r = rs.getRate(5*60*1000);
-        if (r == null)
-            return 0;
-        return r.getAvgOrLifetimeAvg();
-    }
-
-    /**
-     *  @return false if not running
-     *  @since 0.20.0
-     */
-    public static boolean isUDPEnabled() {
-        ZzzOTController ctrlr = getThis();
-        if (ctrlr == null)
-            return false;
-        return ctrlr.getUDPEnabled();
-    }
-
-    /**
-     *  @return false if not running
-     *  @since 0.20.0
-     */
-    private boolean getUDPEnabled() {
-        return _enableUDP;
-    }
-
-    /**
-     *  @return 0 if not running
-     *  @since 0.20.0
-     */
-    public static int udpPort() {
-        ZzzOTController ctrlr = getThis();
-        if (ctrlr == null)
-            return 0;
-        return ctrlr.getUDPPort();
-    }
-
-    /**
-     *  @since 0.20.0
-     */
-    public int getUDPPort() {
-        return _udpPort;
-    }
-
-    /**
-     *  @return null if not running
-     *  @since 0.20.0
-     */
-    public static String b32() {
-        ZzzOTController ctrlr = getThis();
-        if (ctrlr == null)
-            return null;
-        return ctrlr.getB32();
-    }
-    /**
-     *  @since 0.20.0
-     */
-    public String getB32() {
-        return _b32;
     }
 
     /**
@@ -278,42 +121,7 @@ public class ZzzOTController implements ClientApp {
             _log.logAlways(Log.INFO, "NOTICE: ZzzOT: Your base 64 address is " + b64);
         }
         startJetty(pluginDir, dest);
-        startI2PTunnel(pluginDir, dest);
-        _zzzot.start();
-        // requires I2P 0.9.66 (2.9.0)
-        if (_enableUDP) {
-            _udp = new UDPHandler(_context, _tunnel.getTunnel(), _zzzot, _udpPort);
-            _udp.start();
-        }
-    }
-
-
-    private void startI2PTunnel(File pluginDir, Destination dest) {
-        File i2ptunnelConfig = new File(pluginDir, "i2ptunnel.config");
-        Properties i2ptunnelProps = new Properties();
-        try {
-            DataHelper.loadProps(i2ptunnelProps, i2ptunnelConfig);
-        } catch (IOException ioe) {
-            _log.error("Cannot open " + i2ptunnelConfig.getAbsolutePath() + ' ' + ioe);
-            throw new IllegalArgumentException("Cannot open " + i2ptunnelConfig.getAbsolutePath() + ' ' + ioe);
-        }
-        String p = i2ptunnelProps.getProperty("tunnel.0.option.i2cp.leaseSetEncType");
-        if (p == null || p.equals("4,0"))
-            i2ptunnelProps.setProperty("tunnel.0.option.i2cp.leaseSetEncType", "4");
-        TunnelController tun = new TunnelController(i2ptunnelProps, "tunnel.0.");
-        if (dest == null) {
-            // start in foreground so we can get the destination
-            tun.startTunnel();
-            _b32 = tun.getMyDestHashBase32();
-            List msgs = tun.clearMessages();
-            for (Object s : msgs) {
-                 _log.logAlways(Log.INFO, "NOTICE: ZzzOT Tunnel message: " + s);
-            }
-        } else {
-            _b32 = dest.calculateHash().toBase32();
-            tun.startTunnelBackground();
-        }
-        _tunnel = tun;
+        // i2ptunnel and zzzot start moved to ZzzOTServlet
     }
 
     private void startJetty(File pluginDir, Destination dest) {
@@ -340,32 +148,7 @@ public class ZzzOTController implements ClientApp {
     }
 
     private void stop() {
-        stopI2PTunnel();
         stopJetty();
-        if (_udp != null)
-            _udp.stop();
-        _zzzot.stop();
-    }
-
-    private void stopI2PTunnel() {
-        if (_tunnel == null)
-            return;
-        try {
-            // destroyTunnel() not available until 0.9.17
-            if (VersionComparator.comp(CoreVersion.VERSION, "0.9.17") >= 0) {
-                try {
-                    _tunnel.destroyTunnel();
-                } catch (Throwable t) {
-                    _tunnel.stopTunnel();
-                }
-            } else {
-                _tunnel.stopTunnel();
-            }
-        } catch (Throwable t) {
-            _log.error("ZzzOT tunnel stop failed", t);
-            throw new IllegalArgumentException("Tunnel stop failed " + t);
-        }
-        _tunnel = null;
     }
 
     private void stopJetty() {
@@ -591,31 +374,6 @@ public class ZzzOTController implements ClientApp {
     }
 
     /////// end ClientApp methods
-
-    /** @since 0.17.0 */
-    public static String getSiteName() {
-        return _sitename;
-    }
-
-    /** @since 0.17.0 */
-    public static String getVersion() {
-        return VERSION;
-    }
-
-    /** @since 0.17.0 */
-    public static boolean shouldShowFooter() {
-        return _showfooter;
-    }
-
-    /** @since 0.17.0 */
-    public static String footerText() {
-        return _footertext;
-    }
-
-    /** @since 0.19.0 */
-    public static boolean allowFullScrape() {
-        return _fullScrape;
-    }
 
     /** @since 0.12.0 */
     private synchronized void changeState(ClientAppState state) {

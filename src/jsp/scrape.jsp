@@ -50,12 +50,12 @@
 	}
 
 	boolean all = info_hash == null;
-	if (all && !ZzzOTController.allowFullScrape()) {
+	if (all && !ZzzOTServlet.allowFullScrape()) {
 		fail = true;
 		msg = "unsupported";
 	}
 
-	Torrents torrents = fail ? null : ZzzOTController.getTorrents();
+	Torrents torrents = fail ? null : ZzzOTServlet.getTorrents();
 	if (torrents == null && !fail) {
 		fail = true;
 		msg = "tracker is down";

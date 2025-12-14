@@ -3,6 +3,19 @@
 
     <!-- precompiled servlets -->
 
+    <!-- This starts i2ptunnel and zzzot -->
+    <servlet>
+        <servlet-name>net.i2p.zzzot.main</servlet-name>
+        <servlet-class>net.i2p.zzzot.ZzzOTServlet</servlet-class>
+        <load-on-startup>1</load-on-startup>
+    </servlet>
+
+    <!-- Returns 405 for everything -->
+    <servlet-mapping>
+        <servlet-name>net.i2p.zzzot.main</servlet-name>
+        <url-pattern>/status</url-pattern>
+    </servlet-mapping>
+
     <welcome-file-list>
         <welcome-file>index.jsp</welcome-file>
     </welcome-file-list>
