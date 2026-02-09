@@ -1,4 +1,4 @@
-2026-xx-xx [0.21.0] (Requires I2P 2.10.0-3 or higher)
+2026-02-09 [0.21.0] (Requires I2P 2.10.0-3 or higher)
   - Migrate to Jetty 12
   - Refactor startup to fix classloader issues
 
