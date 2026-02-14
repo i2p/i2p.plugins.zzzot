@@ -18,22 +18,16 @@ package net.i2p.zzzot;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ConcurrentMap;
-import java.util.concurrent.Executors;
-import java.util.concurrent.RejectedExecutionException;
-import java.util.concurrent.SynchronousQueue;
-import java.util.concurrent.ThreadFactory;
-import java.util.concurrent.ThreadPoolExecutor;
-import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import net.i2p.I2PAppContext;
 import net.i2p.client.I2PSession;
 import net.i2p.client.I2PSessionException;
 import net.i2p.client.I2PSessionMuxedListener;
+import net.i2p.client.LookupCallback;
+import net.i2p.client.LookupResult;
 import net.i2p.client.datagram.Datagram2;
 import net.i2p.client.datagram.Datagram3;
 import net.i2p.crypto.SipHashInline;
@@ -63,9 +57,6 @@ public class UDPHandler implements I2PSessionMuxedListener {
     private final Map<Hash, Destination> _destCache;
     private final AtomicInteger _announces = new AtomicInteger();
     private volatile boolean _running;
-    private ThreadPoolExecutor _executor;
-    /** how long to wait before dropping an idle thread */
-    private static final long HANDLER_KEEPALIVE_MS = 2*60*1000;
 
     // The listen port.
     public final int PORT;
@@ -105,8 +96,6 @@ public class UDPHandler implements I2PSessionMuxedListener {
 
     public synchronized void start() {
         _running = true;
-        _executor = new CustomThreadPoolExecutor();
-        _executor.setRejectedExecutionHandler(new ThreadPoolExecutor.AbortPolicy());
         (new I2PAppThread(new Waiter(), "ZzzOT UDP startup", true)).start();
         long[] r = new long[] { 5*60*1000 };
         _context.statManager().createRequiredRateStat("plugin.zzzot.announces.udp", "UDP announces per minute", "Plugins", r);
@@ -117,9 +106,6 @@ public class UDPHandler implements I2PSessionMuxedListener {
      */
     public synchronized void stop() {
         _running = false;
-        _executor.setRejectedExecutionHandler(new ThreadPoolExecutor.DiscardPolicy());
-        _executor.shutdownNow();
-        _executor = null;
         _cleaner.cancel();
         _context.statManager().removeRateStat("plugin.zzzot.announces.udp");
         _announces.set(0);
@@ -372,12 +358,8 @@ public class UDPHandler implements I2PSessionMuxedListener {
 
         Destination from = lookupCache(fromHash);
         if (from == null) {
-            try {
-                _executor.execute(new Lookup(session, fromHash, fromPort, resp));
-            } catch (RejectedExecutionException ree) {
-                if (_log.shouldWarn())
-                    _log.warn("error sending announce reply - thread pool full");
-            }
+            Lookup lkup = new Lookup(session, fromHash, fromPort, resp);
+            lkup.run();
             return;
         }
 
@@ -505,16 +487,19 @@ public class UDPHandler implements I2PSessionMuxedListener {
     }
 
     /**
-     *  Until we have a nonblocking lookup API in I2CP
+     *  Uses the new nonblocking lookup API in I2CP
      *
      *  @since 0.20.0
      */
-    private class Lookup implements Runnable {
+    private class Lookup implements LookupCallback {
         private final I2PSession _session;
         private final Hash _hash;
         private final int _port;
         private final byte[] _msg;
 
+        /**
+         *  Caller must call run()
+         */
         public Lookup(I2PSession sess, Hash h, int port, byte[] msg) {
             _session = sess;
             _hash = h;
@@ -522,14 +507,35 @@ public class UDPHandler implements I2PSessionMuxedListener {
             _msg = msg;
         }
 
+        /**
+         *  Nonblocking as of 0.9.21 using new async API
+         */
         public void run() {
-            // blocking
-            Destination d = lookupI2CP(_session, _hash);
-            if (d == null) {
+            try {
+                LookupResult result = _session.lookupDest(_hash, 15*1000, this);
+                int code = result.getResultCode();
+                if (code == LookupResult.RESULT_SUCCESS)
+                    complete(result);
+                // else failure or deferred and complete() will be called later
+            } catch (I2PSessionException ise) {
                 if (_log.shouldWarn())
-                    _log.warn("deferred lookup failed for " + _hash.toBase32());
+                    _log.warn("error sending lookup", ise);
+            }
+        }
+
+        /**
+         *  The result
+         */
+        public void complete(LookupResult result) {
+            int code = result.getResultCode();
+            if (code != LookupResult.RESULT_SUCCESS) {
+                if (_log.shouldWarn())
+                    _log.warn("deferred lookup failed code " + code + " for " + _hash.toBase32());
                 return;
             }
+            if (_log.shouldWarn())
+                _log.warn("deferred lookup success for " + _hash.toBase32());
+            Destination d = result.getDestination();
             try {
                 _session.sendMessage(d, _msg, I2PSession.PROTO_DATAGRAM_RAW, PORT, _port);
                 if (_log.shouldDebug())
@@ -538,34 +544,6 @@ public class UDPHandler implements I2PSessionMuxedListener {
                 if (_log.shouldWarn())
                     _log.warn("error sending deferred reply", ise);
             }
-        }
-    }
-
-    /**
-     *  Until we have a nonblocking lookup API in I2CP
-     *
-     *  @since 0.20.0
-     */
-    private static class CustomThreadPoolExecutor extends ThreadPoolExecutor {
-        public CustomThreadPoolExecutor() {
-             super(0, 25, HANDLER_KEEPALIVE_MS, TimeUnit.MILLISECONDS,
-                   new SynchronousQueue<Runnable>(), new CustomThreadFactory());
-        }
-    }
-
-    /**
-     *  Just to set the name and set Daemon
-     *
-     *  @since 0.20.0
-     */
-    private static class CustomThreadFactory implements ThreadFactory {
-        private final AtomicInteger _executorThreadCount = new AtomicInteger();
-
-        public Thread newThread(Runnable r) {
-            Thread rv = Executors.defaultThreadFactory().newThread(r);
-            rv.setName("ZzzOT lookup " + _executorThreadCount.incrementAndGet());
-            rv.setDaemon(true);
-            return rv;
         }
     }
 }
