@@ -204,8 +204,8 @@ public class ZzzOTServlet extends BasicServlet {
             throw new IllegalArgumentException("Cannot open " + i2ptunnelConfig.getAbsolutePath() + ' ' + ioe);
         }
         String p = i2ptunnelProps.getProperty("tunnel.0.option.i2cp.leaseSetEncType");
-        if (p == null || p.equals("4,0"))
-            i2ptunnelProps.setProperty("tunnel.0.option.i2cp.leaseSetEncType", "4");
+        if (p == null || p.equals("4,0") || p.equals("4"))
+            i2ptunnelProps.setProperty("tunnel.0.option.i2cp.leaseSetEncType", "6,4");
         TunnelController tun = new TunnelController(i2ptunnelProps, "tunnel.0.");
         if (dest == null) {
             // start in foreground so we can get the destination
