@@ -198,7 +198,7 @@ public class UDPHandler implements I2PSessionMuxedListener {
             if (from == null) {
                 if (_log.shouldWarn())
                     _log.warn("dropping dg3 connect");
-                int transID = (int) DataHelper.fromLong(data, 12, 4);
+                long transID = DataHelper.fromLong(data, 12, 4);
                 sendError(session, fromHash, fromPort, transID, PROTOCOL);
                 return;
             }
@@ -207,7 +207,7 @@ public class UDPHandler implements I2PSessionMuxedListener {
             if (fromHash == null) {
                 if (_log.shouldWarn())
                     _log.warn("dropping dg2 announce");
-                int transID = (int) DataHelper.fromLong(data, 12, 4);
+                long transID = DataHelper.fromLong(data, 12, 4);
                 sendError(session, from, fromPort, transID, PROTOCOL);
                 return;
             }
@@ -215,7 +215,7 @@ public class UDPHandler implements I2PSessionMuxedListener {
         } else if (action == ACTION_SCRAPE) {
             if (_log.shouldWarn())
                 _log.warn("got unsupported scrape");
-            int transID = (int) DataHelper.fromLong(data, 12, 4);
+            long transID = DataHelper.fromLong(data, 12, 4);
             if (from != null)
                 sendError(session, from, fromPort, transID, SCRAPE);
             else
@@ -231,7 +231,7 @@ public class UDPHandler implements I2PSessionMuxedListener {
      *  @param from non-null
      */
     private void handleConnect(I2PSession session, Destination from, int fromPort, byte[] data) {
-        int transID = (int) DataHelper.fromLong(data, 12, 4);
+        long transID = DataHelper.fromLong(data, 12, 4);
         long connID = generateCID(from.calculateHash());
         byte[] resp = new byte[18];
         DataHelper.toLong(resp, 4, 4, transID);
@@ -261,7 +261,7 @@ public class UDPHandler implements I2PSessionMuxedListener {
                 _log.warn("dropping short announce length " + sz);
             return;
         }
-        int transID = (int) DataHelper.fromLong(data, 12, 4);
+        long transID = DataHelper.fromLong(data, 12, 4);
         boolean ok = validateCID(fromHash, connID);
         if (!ok) {
             if (_log.shouldWarn())
