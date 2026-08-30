@@ -66,7 +66,7 @@ public class ZzzOTController implements ClientApp {
     private ClientAppState _state = UNINITIALIZED;
 
     private static final String NAME = "ZzzOT";
-    private static final String VERSION = "0.21.0";
+    static final String VERSION = "0.22.0-beta1";
     private static final String BACKUP_SUFFIX = ".jetty9";
     private static final String[] xmlFiles = {
         "jetty.xml", "contexts/base-context.xml",

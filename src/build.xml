@@ -33,6 +33,7 @@
         <javac 
             srcdir="./java" 
             debug="true" deprecation="on" source="${javac.version}" target="${javac.version}" 
+            release="${javac.version}"
             destdir="./build/obj" 
             includeAntRuntime="false"
             classpath="${i2plib}/i2p.jar:${i2plib}/i2ptunnel.jar:${i2plib}/i2psnark.jar:${i2plib}/mstreaming.jar:${i2plib}/systray.jar:${jettylib}/javax.servlet.jar:${jettylib}/org.mortbay.jetty.jar:${jettylib}/jetty-deploy.jar:${jettylib}/jetty-servlet.jar:${jettylib}/jetty-util.jar:${jettylib}/jetty-webapp.jar:${jettylib}/jetty-xml.jar" >
@@ -70,6 +71,7 @@
             debug="true"
             deprecation="on"
             source="${javac.version}" target="${javac.version}" 
+            release="${javac.version}"
             destdir="build/war/WEB-INF/classes"
             srcdir="./build/jspjava"
             includes="**/*.java"
