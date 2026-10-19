@@ -17,7 +17,7 @@
         <!-- get version number -->
         <buildnumber file="scripts/build.number" />
         <!-- NOTE: Change VERSION in ZzzOTController when you change this -->
-        <property name="release.number" value="0.21.0" />
+        <property name="release.number" value="0.22.0" />
 
         <!-- make the update xpi2p -->
         <!-- this contains everything except i2ptunnel.config -->
